@@ -106,7 +106,7 @@ export default function GlobalLayout() {
         {/* 푸터 */}
         <div className="border-t px-4 py-3">
           <p className="text-[10px] text-muted-foreground">
-            © 2024 OnAir · 치지직 팬 커뮤니티
+            © {new Date().getFullYear()} OnAir · 치지직 팬 커뮤니티
           </p>
           <div className="mt-1 flex gap-2 text-[10px] text-muted-foreground">
             <Link to="/privacy-policy" className="hover:underline">
@@ -124,7 +124,7 @@ export default function GlobalLayout() {
       </aside>
 
       {/* 메인 컨텐츠 영역 */}
-      <div className="flex min-h-screen flex-1 flex-col lg:ml-56">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-56">
         {/* 모바일 헤더 */}
         <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md lg:hidden">
           <div className="flex h-14 items-center justify-between px-4">

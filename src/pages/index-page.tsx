@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import PostFeed from "../components/posts/post-feed";
 import StreamerFilter from "@/components/posts/streamer-filter";
 import LiveStreamersSidebar from "@/components/live-streamers-sidebar";
+import LiveTopBar from "@/components/live-top-bar";
 import { useTopLiveStreamers } from "@/hooks/queries/use-top-live-streamers";
 import defaultAvatar from "@/assets/default-avatar.png";
 
@@ -32,7 +33,7 @@ function ChannelBanner({
   const live = streamers?.find((s) => s.channelId === channel.channelId);
 
   return (
-    <div className="relative overflow-hidden rounded-lg border bg-card">
+    <div className="bg-card relative overflow-hidden rounded-lg border">
       {live?.liveThumbnailUrl && (
         <>
           <img
@@ -40,20 +41,22 @@ function ChannelBanner({
             className="absolute inset-0 h-full w-full object-cover opacity-10"
             alt=""
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-card via-card/80 to-transparent" />
+          <div className="from-card via-card/80 absolute inset-0 bg-gradient-to-r to-transparent" />
         </>
       )}
       <div className="relative flex items-center gap-4 px-4 py-3">
         <img
           src={channel.channelImageUrl ?? defaultAvatar}
-          className={`h-10 w-10 shrink-0 rounded-full object-cover ${live ? "ring-2 ring-mint/40" : ""}`}
+          className={`h-10 w-10 shrink-0 rounded-full object-cover ${live ? "ring-mint/40 ring-2" : ""}`}
           alt={channel.channelName}
         />
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-bold">{channel.channelName}</span>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-bold">
+              {channel.channelName}
+            </span>
             {live && (
-              <span className="rounded bg-live px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+              <span className="bg-live shrink-0 rounded px-1.5 py-0.5 text-[10px] font-extrabold text-white">
                 LIVE
               </span>
             )}
@@ -67,7 +70,7 @@ function ChannelBanner({
 
         <div className="flex shrink-0 items-center gap-3">
           {live && (
-            <div className="text-right">
+            <div className="hidden text-right sm:block">
               <div className="text-sm font-bold tabular-nums">
                 {live.concurrentUserCount.toLocaleString()}명
               </div>
@@ -79,9 +82,10 @@ function ChannelBanner({
               href={`https://chzzk.naver.com/live/${channel.channelId}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 rounded-full border border-mint/20 bg-mint/10 px-3 py-1.5 text-xs font-bold text-mint transition-colors hover:bg-mint/20"
+              aria-label="방송 보기"
+              className="border-mint/20 bg-mint/10 text-mint hover:bg-mint/20 flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors"
             >
-              방송 보기
+              <span className="hidden sm:inline">방송 보기</span>
               <ExternalLink className="h-3 w-3" />
             </a>
           )}
@@ -106,7 +110,11 @@ export default function IndexPage() {
 
   const sortParam = searchParams.get("sort");
   const activeTab: TabId =
-    sortParam === "like_count" ? "popular" : sortParam === "created_at" ? "latest" : "all";
+    sortParam === "like_count"
+      ? "popular"
+      : sortParam === "created_at"
+        ? "latest"
+        : "all";
   const sortBy: "created_at" | "like_count" =
     activeTab === "popular" ? "like_count" : "created_at";
 
@@ -134,9 +142,18 @@ export default function IndexPage() {
     <div className="flex gap-8">
       {/* 메인 피드 */}
       <div className="flex min-w-0 flex-1 flex-col gap-4">
+        {/* 상단 라이브 바 (모든 화면 크기) */}
+        <LiveTopBar
+          selectedChannelId={selectedChannel?.channelId}
+          onSelect={handleSelectChannel}
+        />
+
         {/* 선택된 채널 배너 */}
         {selectedChannel && (
-          <ChannelBanner channel={selectedChannel} onClear={handleClearChannel} />
+          <ChannelBanner
+            channel={selectedChannel}
+            onClear={handleClearChannel}
+          />
         )}
 
         {/* 스트리머 필터 */}
@@ -164,14 +181,13 @@ export default function IndexPage() {
               className={`-mb-px border-b-2 px-5 py-2.5 text-sm font-semibold transition-colors ${
                 activeTab === tab.id
                   ? "border-mint text-mint"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground hover:text-foreground border-transparent"
               }`}
             >
               {tab.label}
             </button>
           ))}
         </div>
-
         <PostFeed sortBy={sortBy} channelId={selectedChannel?.channelId} />
       </div>
 

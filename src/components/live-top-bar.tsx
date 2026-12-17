@@ -23,10 +23,13 @@ export default function LiveTopBar({
 }: LiveTopBarProps) {
   const { data: streamers, isPending } = useTopLiveStreamers();
 
+  // 라이브가 없거나 조회 실패 시 바를 숨겨 빈 크롬을 남기지 않는다
+  if (!isPending && (!streamers || streamers.length === 0)) return null;
+
   return (
     <div className="flex items-center gap-3 border-b pb-3">
       <div className="flex shrink-0 items-center gap-1.5">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" />
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live motion-reduce:animate-none" />
         <span className="text-[11px] font-extrabold tracking-widest text-live">
           LIVE
         </span>
@@ -57,7 +60,7 @@ export default function LiveTopBar({
             <img
               src={s.channelImageUrl ?? defaultAvatar}
               alt={s.channelName}
-              className="h-4 w-4 rounded-full object-cover"
+              className="h-4 w-4 rounded-full object-cover ring-1 ring-mint/40"
             />
             <span>{s.channelName}</span>
             <span className="opacity-50">{fmtCount(s.concurrentUserCount)}</span>
