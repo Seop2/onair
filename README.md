@@ -2,7 +2,7 @@
 
 **치지직 스트리머의 실시간 라이브 현황**과 **방송 이야기를 나누는 커뮤니티**를 하나의 화면에서 경험할 수 있는 팬 커뮤니티 서비스입니다.
 
-🔗 **서비스**: [https://onair-forum.vercel.app/](https://onair-forum.vercel.app/)  
+🔗 **서비스**: [https://onair-rosy.vercel.app/](https://onair-rosy.vercel.app/)  
 👤 **테스트 계정**: `123@123.com` / `123456`
 
 ---
