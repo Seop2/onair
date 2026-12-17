@@ -38,9 +38,11 @@ export default function CommentList(props: { postId: number }) {
     data: comments,
     error: fetchCommentsError,
     isPending: isFetchCommentsPending,
+    refetch: refetchComments,
   } = useCommentData(props.postId); //해당 포스트의 모든 댓글 불러오기
 
-  if (fetchCommentsError) return <Fallback />;
+  if (fetchCommentsError)
+    return <Fallback onRetry={() => refetchComments()} />;
   if (isFetchCommentsPending) return <Loader />;
 
   const nestedComments = toNestedComments(comments);

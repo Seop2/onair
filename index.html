@@ -11,7 +11,10 @@
       content="YjpN5WvQK2duPTVygQ2U3acgBdAk8oq8G2QDN8FPWlM"
     />
     <meta name="google-adsense-account" content="ca-pub-4504265397810022" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
     <title>OnAir - 치지직 라이브 게시판</title>
     <meta
       name="description"
@@ -34,10 +37,7 @@
       property="og:description"
       content="치지직 스트리머의 라이브 방송을 실시간으로 확인하고, 방송 이야기를 나누는 커뮤니티입니다."
     />
-    <meta
-      property="og:image"
-      content="https://onair-forum.vercel.app/og.png"
-    />
+    <meta property="og:image" content="https://onair-forum.vercel.app/og.png" />
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="OnAir - 치지직 라이브 게시판" />
@@ -69,7 +69,8 @@
           ? JSON.parse(localStorage.getItem("ThemeStore"))
           : null;
 
-        const theme = themeStore.state.theme;
+        //첫 방문(저장값 없음)이면 기본 테마는 다크 (DESIGN.md)
+        const theme = themeStore?.state?.theme ?? "dark";
 
         const htmlTag = document.documentElement; //최상위 html태그
         htmlTag.classList.remove("dark", "light");

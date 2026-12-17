@@ -7,19 +7,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 npm run dev          # 개발 서버 실행 (Vite)
 npm run build        # 타입 체크 + 프로덕션 빌드
+npm run preview      # 프로덕션 빌드 로컬 미리보기
 npm run lint         # ESLint 실행
 npx tsc --noEmit     # 빌드 없이 타입 체크만
 npm run type-gen     # Supabase DB 스키마로 TypeScript 타입 자동 생성
+npx prettier --write .  # 코드 포맷 (prettier-plugin-tailwindcss 포함)
 ```
+
+테스트 스위트 없음.
 
 ### Edge Functions 배포
 
 ```bash
 supabase functions deploy chzzk-search --no-verify-jwt
 supabase functions deploy chzzk-top-lives --no-verify-jwt
+supabase functions deploy chzzk-live --no-verify-jwt
 ```
 
 Edge Function 환경변수 등록:
+
 ```bash
 supabase secrets set CHZZK_CLIENT_ID=...
 supabase secrets set CHZZK_CLIENT_SECRET=...
@@ -41,6 +47,13 @@ pages → components → hooks/(queries|mutations) → api → supabase / edge f
 ```
 
 - **`src/api/`** — Supabase 클라이언트 및 Edge Function 호출. 외부 통신은 전부 여기에 위치
+  - `auth.ts` — 인증 관련 (로그인/회원가입/비밀번호 재설정)
+  - `posts.ts` — 게시글 CRUD
+  - `comment.ts` — 댓글 CRUD
+  - `profile.ts` — 프로필 조회/수정
+  - `chzzk.ts` — Edge Function 호출 (chzzk-search / chzzk-top-lives / chzzk-live)
+  - `notice.ts` — 공지사항 조회
+  - `image.ts` — Supabase Storage 이미지 업로드/삭제
 - **`src/hooks/queries/`** — React Query `useQuery` / `useInfiniteQuery` 훅
 - **`src/hooks/mutations/`** — React Query `useMutation` 훅 (auth/comment/posts/profile 하위 분류)
 - **`src/store/`** — Zustand 전역 UI 상태 (session, modal, theme)
@@ -50,10 +63,17 @@ pages → components → hooks/(queries|mutations) → api → supabase / edge f
 
 ### 라우팅
 
-`root-route.tsx`에서 두 개의 레이아웃 트리로 분리됨:
+`root-route.tsx`에서 세 개의 레이아웃 트리로 분리됨:
 
 - **`AuthLayout`** (`/sign-in`, `/sign-up`, `/forget-password`) — 헤더 없는 풀페이지 레이아웃, 세션 체크 포함
-- **`GlobalLayout`** + **`MemberOnlyLayout`** (`/`, `/post/:postId`, etc.) — 헤더/푸터 포함, 미로그인 시 리다이렉트
+- **`GlobalLayout`** (공개) — 헤더/푸터 포함, 비로그인도 접근 가능
+  - `/` — 메인 피드
+  - `/post/:postId` — 게시글 상세
+  - `/profile/:userId` — 유저 프로필
+  - `/notice` — 공지사항
+  - `/privacy-policy` — 개인정보처리방침
+- **`GlobalLayout`** + **`MemberOnlyLayout`** (로그인 필수) — 미로그인 시 리다이렉트
+  - `/reset-password` — 비밀번호 재설정 (이메일 링크 경유)
 
 ### React Query 캐시 정규화
 
@@ -83,9 +103,46 @@ Zustand 스토어(`src/store/*.ts`)에 open/close 액션을 정의하고, `Modal
 
 ### 스타일링
 
-Tailwind CSS v4 사용. 치지직 브랜드 색상은 `#00ffa3`(그린), 라이브 표시는 `red-500`. shadcn/ui 컴포넌트는 `src/components/ui/`에 위치하며, auth 페이지들은 shadcn을 사용하지 않고 plain HTML 요소에 Tailwind 직접 적용.
+Tailwind CSS v4 사용. shadcn/ui 컴포넌트는 `src/components/ui/`에 위치하며, auth 페이지들은 shadcn 없이 plain HTML + Tailwind 직접 적용.
+
+**경로 별칭**: `@` → `src/` (vite.config.ts에 설정).
+
+**CSS 토큰 시스템** (`src/index.css`):
+
+- `--color-mint` (`#00ffa3`) / `--color-mint-deep` / `--color-mint-forest` / `--color-mint-dark-forest` — 민트 ramp
+- `--color-live` (`#ef4444`) — LIVE 전용, 절대 다른 맥락에 재사용 금지
+- `--color-canvas` / `--color-canvas-card` / `--color-canvas-elevated` — 다크 서피스 계층
+- Tailwind 유틸리티: `bg-mint`, `text-mint`, `bg-canvas`, `bg-canvas-card` 등으로 접근
+
+**radius 주의**: `--radius: 0.625rem` (10px)으로 설정되어 있어 `rounded-lg` = 10px. DESIGN.md §5 Medium 규격과 일치하므로 `rounded-[10px]` 대신 `rounded-lg` 사용.
+
+### Zustand 스토어 패턴
+
+`src/store/*.ts`의 스토어는 스토어 인스턴스를 직접 노출하지 않고 **커스텀 훅만 export**한다 (샷건 수술 방지). 액션은 `store.actions.*`에 네스팅되며, 각 접근자를 개별 훅으로 분리한다:
+
+```ts
+export const useSession = () => useSessionStore((store) => store.session);
+export const useSetSession = () =>
+  useSessionStore((store) => store.actions.setSession);
+```
+
+새 스토어 추가 시 이 패턴을 따른다.
+
+### 타입 시스템
+
+- `src/database.types.ts` — `npm run type-gen`으로 자동 생성, 수동 수정 금지
+- `src/types.ts` — DB Row 타입을 조합한 도메인 타입 정의 (`Post`, `Comment`, `NestedComment` 등)
+
+### QueryClient 설정
+
+`src/main.tsx`에서 `retry: false`, `refetchOnWindowFocus: false`로 전역 설정. 피드 무한 스크롤(`useInfinitePostData`)은 `staleTime: Infinity`.
+
+### 테마
+
+`next-themes` + `src/store/theme.ts`(Zustand). `src/index.css`에서 `.dark` 클래스 기반 커스텀 variant (`@custom-variant dark (&:is(.dark *))`). 기본 테마: 다크.
 
 <!-- omd:start v=1 hash=672475c77b07 -->
+
 # Design System (oh-my-design)
 
 The authoritative brand & UI spec is **@./DESIGN.md**.
@@ -94,4 +151,5 @@ Read before any UI/styling/microcopy/motion work.
 Preference log (pending corrections): @./.omd/preferences.md
 
 Precedence: DESIGN.md > preferences.md > your defaults.
+
 <!-- omd:end -->

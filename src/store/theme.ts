@@ -11,7 +11,7 @@ type State = {
 };
 
 const initialState: State = {
-  theme: "light",
+  theme: "dark",
 };
 
 //사용자가 버튼을 눌렀을 때 테마 상태값 전역으로 관리

@@ -13,9 +13,10 @@ export default function ProfileInfo({ userId }: { userId: string }) {
     data: profile,
     error: fetchProfileError,
     isPending: isPendingProfilePending,
+    refetch: refetchProfile,
   } = useProfileData(userId);
 
-  if (fetchProfileError) return <Fallback />;
+  if (fetchProfileError) return <Fallback onRetry={() => refetchProfile()} />;
   if (isPendingProfilePending) return <Loader />;
 
   const isMine = session?.user.id === userId; //세션 로그인 본인 여부 검증

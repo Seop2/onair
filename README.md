@@ -100,6 +100,123 @@
 
 ---
 
+## 데이터 흐름
+
+### 1. 피드 조회 — 캐시 정규화
+
+```
+사용자 스크롤
+    │
+    ▼
+useInfinitePostData (useInfiniteQuery)
+    │  queryKey: ["post", "list", sortBy, channelId]
+    ▼
+fetchPosts() → Supabase PostgreSQL
+    │
+    ▼
+응답 posts[] 처리
+    ├─ post 각각을 queryClient.setQueryData("post", "byId", id)로 개별 캐시 저장
+    └─ 반환값은 id[] (ID 배열만)
+    │
+    ▼
+PostFeed → PostItem (id로 byId 캐시 조회, enabled: false로 재요청 없음)
+```
+
+목록 → 상세 이동 시 `byId` 캐시에 이미 데이터가 있어 추가 fetch 없이 즉시 렌더링.
+
+---
+
+### 2. 게시글 작성 / 수정 — 뮤테이션 흐름
+
+```
+글쓰기 버튼 클릭
+    │
+    ▼
+useOpenCreatePostModal() → Zustand postEditorModalStore.openCreate()
+    │
+    ▼
+PostEditorModal (ModalProvider → createPortal → #modal-root)
+    │  폼 제출
+    ▼
+useCreatePosts (useMutation) → createPost() → Supabase INSERT
+    │  onSuccess
+    ▼
+queryClient.invalidateQueries(["post", "list"])
+    │
+    ▼
+useInfinitePostData 자동 재조회 → 피드 갱신
+```
+
+---
+
+### 3. 좋아요 — 낙관적 업데이트
+
+```
+좋아요 버튼 클릭
+    │
+    ▼
+useToggleLikesPosts (useMutation)
+    │
+    ├─ onMutate: queryClient.setQueryData("post","byId",id)로 캐시 즉시 반전 → UI 선반영
+    │
+    ├─ 실제 요청: Supabase RPC toggle_post_like (원자적 트랜잭션)
+    │
+    ├─ onError:  이전 스냅샷으로 캐시 롤백
+    │
+    └─ onSettled: invalidateQueries로 서버 최종값 동기화
+```
+
+---
+
+### 4. 치지직 라이브 데이터 — Edge Function 중계
+
+```
+컴포넌트 마운트 (LiveTopBar / LiveStreamersSidebar)
+    │
+    ▼
+useTopLiveStreamers (useQuery, 1분 refetchInterval)
+    │
+    ▼
+fetchTopLiveStreamers() → src/api/chzzk.ts
+    │  fetch to Supabase Edge Function URL
+    ▼
+chzzk-top-lives (Deno, 서버 사이드)
+    │
+    ├─ 1차: 치지직 공식 Open API  openapi.chzzk.naver.com/open/v1/lives
+    │         결과 있음 → 반환
+    │
+    └─ 빈 배열 → 2차: 시드 키워드 기반 chzzk-search 폴백
+                        │
+                        ▼
+                   채널별 비공식 API 병렬 조회 → 병합 반환
+```
+
+브라우저는 Edge Function 하나만 호출 — CORS 없음, API 키는 Supabase Secrets에만 존재.
+
+---
+
+### 5. 인증 상태 — 전역 세션 흐름
+
+```
+앱 최초 마운트
+    │
+    ▼
+SessionProvider
+    │  supabase.auth.onAuthStateChange() 구독
+    ▼
+useSetSession() → Zustand sessionStore { session, isLoaded }
+    │
+    ├─ isLoaded: false → GlobalLoader (전체 화면 로딩)
+    │
+    ├─ session: null  → MemberOnlyLayout: /sign-in 리다이렉트
+    │                    AuthLayout: 로그인 페이지 정상 접근
+    │
+    └─ session: 있음  → AuthLayout: / 리다이렉트
+                        일반 페이지: 정상 렌더, 유저 ID로 좋아요·권한 판단
+```
+
+---
+
 ## 핵심 구현 및 문제 해결
 
 ### 1. TanStack Query 캐시 정규화 — 목록·상세 중복 요청 제거
