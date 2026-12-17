@@ -63,7 +63,7 @@ export default function PostEditorModal() {
 
   const {
     data: channels,
-    isPending: postChannelIsPending,
+    isFetching: postChannelIsFetching,
     isError,
   } = useChzzkSearch(keyword);
 
@@ -308,13 +308,19 @@ export default function PostEditorModal() {
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                 />
-                {postChannelIsPending && <p>검색 중...</p>}
+                {postChannelIsFetching && (
+                  <p className="text-muted-foreground text-sm">검색 중...</p>
+                )}
                 {isError && <p>검색에 실패했습니다.</p>}
                 {channels?.map((item) => (
                   <button
                     key={item.channelId}
                     type="button"
-                    onClick={() => setSelectedChannel(item)}
+                    onClick={() => {
+                      setSelectedChannel(item);
+                      setKeyword("");
+                      setShowSearch(false);
+                    }}
                     className="hover:bg-card flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors"
                   >
                     <Avatar className="border-border h-8 w-8 border">
@@ -342,10 +348,12 @@ export default function PostEditorModal() {
                           </span>
                         )}
                       </div>
-                      <span className="text-muted-foreground text-xs">
-                        시청자수{" "}
-                        {(item.concurrentUserCount ?? 0).toLocaleString()}명
-                      </span>
+                      {item.isLive && (
+                        <span className="text-muted-foreground text-xs">
+                          시청자수{" "}
+                          {(item.concurrentUserCount ?? 0).toLocaleString()}명
+                        </span>
+                      )}
                     </div>
                   </button>
                 ))}

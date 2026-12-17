@@ -17,12 +17,20 @@ export default function useDeletePost(callbacks?: useMutationCallback) {
     onSuccess: async (deletedPost) => {
       if (callbacks?.onSuccess) callbacks.onSuccess();
 
-      if (deletedPost.media_urls && deletedPost.media_urls.length > 0) {
-        await deleteImagesInPath(`${deletedPost.author_id}/${deletedPost.id}`);
-      }
-      queryClient.resetQueries({
-        queryKey: QUERY_KEYS.post.list,
+      //목록(피드·프로필)을 먼저 갱신해 삭제된 글이 남아 보이지 않게 한다
+      queryClient.removeQueries({
+        queryKey: QUERY_KEYS.post.byId(deletedPost.id),
       });
+      queryClient.resetQueries({ queryKey: QUERY_KEYS.post.list });
+      queryClient.resetQueries({
+        queryKey: QUERY_KEYS.post.userList(deletedPost.author_id),
+      });
+
+      if (deletedPost.media_urls && deletedPost.media_urls.length > 0) {
+        await deleteImagesInPath(
+          `${deletedPost.author_id}/${deletedPost.id}`,
+        ).catch((error) => console.error("첨부파일 정리 실패", error));
+      }
     },
     onError: (error) => {
       if (callbacks?.onError) callbacks.onError(error);

@@ -35,6 +35,55 @@ function SidebarWriteButton() {
   );
 }
 
+/** 모바일 하단 내비게이션 — 사이드바가 숨는 lg 미만에서 홈·인기·글쓰기·최신·공지 제공 */
+function MobileBottomNav({ isNavActive }: { isNavActive: (to: string) => boolean }) {
+  const openCreatePostModal = useOpenCreatePostModal();
+  const session = useSession();
+  const navigate = useNavigate();
+  const [home, popular, latest, notice] = NAV_ITEMS;
+
+  const handleWrite = () => {
+    if (!session) {
+      navigate("/sign-in");
+      return;
+    }
+    openCreatePostModal();
+  };
+
+  const renderLink = ({ to, icon: Icon, label }: (typeof NAV_ITEMS)[number]) => (
+    <Link
+      key={label}
+      to={to}
+      aria-current={isNavActive(to) ? "page" : undefined}
+      className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] transition-colors duration-[120ms] ${
+        isNavActive(to) ? "text-mint-deep" : "text-muted-foreground"
+      }`}
+    >
+      <Icon className="h-5 w-5" />
+      {label.replace(" 게시글", "")}
+    </Link>
+  );
+
+  return (
+    <nav className="bg-background/95 fixed inset-x-0 bottom-0 z-40 flex items-center border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+      {renderLink(home)}
+      {renderLink(popular)}
+      <div className="flex flex-1 justify-center">
+        <button
+          type="button"
+          onClick={handleWrite}
+          aria-label="글쓰기"
+          className="bg-mint flex h-10 w-10 items-center justify-center rounded-full text-black transition-opacity duration-[120ms] hover:opacity-90"
+        >
+          <PenLine className="h-5 w-5" />
+        </button>
+      </div>
+      {renderLink(latest)}
+      {renderLink(notice)}
+    </nav>
+  );
+}
+
 function NoticeBar() {
   const { data: notice } = useLatestNotice();
   if (!notice) return null;
@@ -159,7 +208,7 @@ export default function GlobalLayout() {
           <Outlet />
         </main>
 
-        <footer className="border-t py-5 text-center text-xs text-muted-foreground">
+        <footer className="border-t py-5 pb-24 text-center text-xs text-muted-foreground lg:pb-5">
           <Analytics />
           <p>
             OnAir는 NAVER 치지직(CHZZK)과 공식 제휴 관계가 없는 팬 커뮤니티입니다.
@@ -177,6 +226,7 @@ export default function GlobalLayout() {
           </p>
         </footer>
       </div>
+      <MobileBottomNav isNavActive={isNavActive} />
     </div>
   );
 }
