@@ -45,3 +45,7 @@ __MACOSX
 # misc
 tmp
 temp
+.env*
+
+# supabase cli
+supabase/.temp/

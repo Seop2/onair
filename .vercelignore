@@ -1,0 +1,7 @@
+.env
+.env.*
+dist
+supabase/.temp
+.omd
+.claude
+.cursor
