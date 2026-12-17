@@ -25,12 +25,28 @@ export default function useTogglePostLike(callbacks?: useMutationCallback) {
         return {
           ...post,
           isLiked: !post.isLiked,
-          like_count: post.isLiked ? post.like_count - 1 : post.like_count + 1,
+          like_count: post.isLiked
+            ? Math.max(post.like_count - 1, 0)
+            : post.like_count + 1,
         };
       });
       return { prevPost };
     },
-    onSuccess: () => {
+    //RPC 결과(true=좋아요됨)가 낙관적 상태와 다르면 서버 기준으로 맞춘다
+    onSuccess: (isLikedOnServer, { postId }, context) => {
+      const prevPost = context?.prevPost;
+      if (prevPost) {
+        queryClient.setQueryData<Post>(QUERY_KEYS.post.byId(postId), (post) => {
+          if (!post || post.isLiked === isLikedOnServer) return post;
+          const delta =
+            (isLikedOnServer ? 1 : 0) - (prevPost.isLiked ? 1 : 0);
+          return {
+            ...post,
+            isLiked: isLikedOnServer,
+            like_count: Math.max(prevPost.like_count + delta, 0),
+          };
+        });
+      }
       if (callbacks?.onSuccess) callbacks.onSuccess();
     },
     onError: (error, _, context) => {

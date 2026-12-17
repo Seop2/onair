@@ -1,5 +1,5 @@
 import { updateProfile } from "@/api/profile";
-import type { ProfileEntity, useMutationCallback } from "@/types";
+import type { Post, ProfileEntity, useMutationCallback } from "@/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "../../../lib/constants";
 
@@ -19,6 +19,14 @@ export function useUpdateProfile(callbacks?: useMutationCallback) {
         QUERY_KEYS.profile.byId(updatedProfile.id), //key,
         //updatedValue
         updatedProfile,
+      );
+      //피드(staleTime: Infinity)에 내장된 작성자 정보도 함께 갱신
+      queryClient.setQueriesData<Post>(
+        { queryKey: QUERY_KEYS.post.all },
+        (post) =>
+          post && "author" in post && post.author?.id === updatedProfile.id
+            ? { ...post, author: updatedProfile }
+            : post,
       );
     },
     onError: (error) => {

@@ -29,6 +29,9 @@ export function useCreateComment(callbacks?: useMutationCallback) {
           return [...comments, { ...newComment, author: profile }];
         },
       );
+      queryClient.invalidateQueries({
+        queryKey: QUERY_KEYS.comment.count(newComment.post_id),
+      });
     },
     onError: (error) => {
       if (callbacks?.onError) callbacks.onError(error);

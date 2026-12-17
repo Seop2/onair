@@ -1,5 +1,5 @@
 import supabase from "@/lib/supabase";
-import { uploadFile, uploadImage } from "./image";
+import { removeFiles, uploadFile } from "./image";
 import type { PostEntity } from "@/types";
 
 export async function fetchPosts({
@@ -174,31 +174,40 @@ export async function createPostWithMedia({
     channelId,
     channelName,
   });
-  if (files?.length === 0) return post;
+  if (!files?.length) return post;
+
+  //업로드할 파일 경로를 먼저 정해두고, 실패 시 이미 올라간 파일을 정리한다
+  const uploads = files.map((file) => {
+    const isVideo = file.type.startsWith("video/");
+    const originalExtension = file.name.split(".").pop();
+    const fileExtension = originalExtension || (isVideo ? "mp4" : "webp");
+    //파일 중복 방지
+    const fileName = `${Date.now()} - ${crypto.randomUUID()}.${fileExtension}`;
+    return { file, isVideo, filePath: `${userId}/${post.id}/${fileName}` };
+  });
+
+  const results = await Promise.allSettled(
+    uploads.map(({ file, isVideo, filePath }) => {
+      //용량 체크
+      if (isVideo && file.size > 50 * 1024 * 1024) {
+        // 50MB 제한 예시
+        return Promise.reject(new Error("비디오 파일이 너무 큽니다."));
+      }
+      return uploadFile({ file, filePath });
+    }),
+  );
+  const uploadedPaths = uploads
+    .filter((_, i) => results[i].status === "fulfilled")
+    .map(({ filePath }) => filePath);
 
   try {
-    //첨부파일 등록
-    const mediaUrls = await Promise.all(
-      files!.map(async (file) => {
-        const isVideo = file.type.startsWith("video/");
-        const originalExtension = file.name.split(".").pop();
-        const fileExtension = originalExtension || (isVideo ? "mp4" : "webp");
-        //파일 중복 방지
-        const fileName =
-          `${Date.now()} - ${crypto.randomUUID()}.${fileExtension}`;
-        const filePath = `${userId}/${post.id}/${fileName}`;
+    const failed = results.find(
+      (result): result is PromiseRejectedResult => result.status === "rejected",
+    );
+    if (failed) throw failed.reason;
 
-        //용량 체크
-        if (isVideo && file.size > 50 * 1024 * 1024) {
-          // 50MB 제한 예시
-          throw new Error("비디오 파일이 너무 큽니다.");
-        }
-
-        return uploadFile({
-          file,
-          filePath,
-        });
-      }),
+    const mediaUrls = results.map(
+      (result) => (result as PromiseFulfilledResult<string>).value,
     );
     //3. 포스트 테이블 업데이트
     const updatedPost = await updatePost({
@@ -207,7 +216,8 @@ export async function createPostWithMedia({
     });
     return updatedPost;
   } catch (error) {
-    //업로드 실패시 해당 포스트 삭제
+    //업로드 실패시 올라간 파일과 해당 포스트 삭제
+    await removeFiles(uploadedPaths);
     await deletePost(post.id);
     throw error;
   }

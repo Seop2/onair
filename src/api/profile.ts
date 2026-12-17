@@ -1,6 +1,6 @@
 import supabase from "@/lib/supabase";
 import { getRandomNickname } from "@/lib/utils";
-import { deleteImagesInPath, uploadImage } from "./image";
+import { deleteImagesInPath, removeFiles, uploadImage } from "./image";
 
 /**
  * 프로필 조회
@@ -50,24 +50,20 @@ export async function updateProfile({
   bio?: string;
   avatarImageFile?: File;
 }) {
-  //1. 기존 아바타 이미지 삭제
-  if (avatarImageFile) {
-    await deleteImagesInPath(`${userId}/avatar`);
-  }
-
-  //2. 새로운 이미지 아바타 업로드
+  //1. 새로운 아바타 이미지 업로드 (기존 이미지는 갱신 성공 후 삭제)
   let newAvatarImageUrl;
+  let newAvatarPath: string | undefined;
   if (avatarImageFile) {
     const fileExtension = avatarImageFile.name.split(".").pop() || "webp";
-    const filePath = `${userId}/avatar/${new Date().getTime()}- ${crypto.randomUUID()}.${fileExtension}`;
+    newAvatarPath = `${userId}/avatar/${new Date().getTime()}- ${crypto.randomUUID()}.${fileExtension}`;
 
     newAvatarImageUrl = await uploadImage({
       file: avatarImageFile,
-      filePath,
+      filePath: newAvatarPath,
     });
   }
 
-  //3. 프로필 테이블 업데이트
+  //2. 프로필 테이블 업데이트
   const { data, error } = await supabase
     .from("profile")
     .update({ nickname, bio, avatar: newAvatarImageUrl })
@@ -75,6 +71,18 @@ export async function updateProfile({
     .select()
     .single();
 
-  if (error) throw error;
+  if (error) {
+    //갱신 실패 시 방금 올린 이미지만 정리하고 기존 아바타는 유지
+    if (newAvatarPath) await removeFiles([newAvatarPath]);
+    throw error;
+  }
+
+  //3. 기존 아바타 이미지 삭제 (새 이미지는 남김). 실패해도 프로필 수정은 성공으로 본다
+  if (newAvatarPath) {
+    await deleteImagesInPath(`${userId}/avatar`, [newAvatarPath]).catch(
+      (cleanupError) => console.error("기존 아바타 정리 실패", cleanupError),
+    );
+  }
+
   return data;
 }

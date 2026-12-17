@@ -42,7 +42,7 @@ export default function CommentItem(props: NestedComment) {
     //알림 모달창
     openAlertModal({
       title: "댓글삭제",
-      description: "삭제된 댓글은 되돌릴 수 없습니다. 정말 삭제하시겠습니끼?",
+      description: "삭제된 댓글은 되돌릴 수 없습니다. 정말 삭제하시겠습니까?",
       onPostitive: () => {
         //확인시 삭제
         deleteComment(props.id);

@@ -213,10 +213,9 @@ export default function PostEditorModal() {
             </div>
           )}
           <Button
-            className="h-4 w-6 cursor-pointer px-6 py-4"
+            className="bg-mint h-9 cursor-pointer rounded-full px-4 text-sm font-semibold text-black hover:bg-mint hover:opacity-90"
             onClick={handleSavePostClick}
             disabled={isPending}
-            variant={"destructive"}
           >
             저장
           </Button>
