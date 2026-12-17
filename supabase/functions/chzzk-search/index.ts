@@ -7,7 +7,7 @@
  *
  * 배포: supabase functions deploy chzzk-search --no-verify-jwt
  */
-import { corsHeaders } from "../cors.ts";
+import { clampSize, corsHeadersFor } from "../cors.ts";
 
 type ChzzkChannel = {
   channelId: string;
@@ -97,6 +97,7 @@ async function searchChannels(
 }
 
 Deno.serve(async (req: Request) => {
+  const corsHeaders = corsHeadersFor(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -115,7 +116,10 @@ Deno.serve(async (req: Request) => {
       return respond({ data: [] });
     }
 
-    const data = await searchChannels(String(keyword), size);
+    const data = await searchChannels(
+      String(keyword).slice(0, 50),
+      clampSize(size, 7, 20),
+    );
     return respond({ data });
   } catch (err) {
     const message = err instanceof Error ? err.message : "알 수 없는 오류";

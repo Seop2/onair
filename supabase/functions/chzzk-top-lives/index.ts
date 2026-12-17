@@ -10,7 +10,7 @@
  *
  * 배포: supabase functions deploy chzzk-top-lives --no-verify-jwt
  */
-import { corsHeaders } from "../cors.ts";
+import { clampSize, corsHeadersFor } from "../cors.ts";
 
 // deno-lint-ignore no-explicit-any
 type AnyRecord = Record<string, any>;
@@ -40,6 +40,7 @@ async function fetchViaOpenApi(clientId: string, clientSecret: string, size: num
 }
 
 Deno.serve(async (req: Request) => {
+  const corsHeaders = corsHeadersFor(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -54,9 +55,9 @@ Deno.serve(async (req: Request) => {
     let topN = 10;
     if (req.method === "POST") {
       const body = await req.json().catch(() => ({}));
-      topN = Number(body?.size ?? 10);
+      topN = clampSize(body?.size, 10, 20);
     } else {
-      topN = Number(new URL(req.url).searchParams.get("size") ?? 10);
+      topN = clampSize(new URL(req.url).searchParams.get("size"), 10, 20);
     }
 
     const clientId = Deno.env.get("CHZZK_CLIENT_ID") ?? "";

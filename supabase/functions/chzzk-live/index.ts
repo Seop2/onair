@@ -7,7 +7,7 @@
  *
  * 배포: supabase functions deploy chzzk-live --no-verify-jwt
  */
-import { corsHeaders } from "../cors.ts";
+import { corsHeadersFor } from "../cors.ts";
 
 // deno-lint-ignore no-explicit-any
 type AnyRecord = Record<string, any>;
@@ -56,6 +56,7 @@ async function fetchLiveFallback(channelId: string): Promise<AnyRecord | null> {
 }
 
 Deno.serve(async (req) => {
+  const corsHeaders = corsHeadersFor(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
