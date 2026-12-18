@@ -1,5 +1,7 @@
+import { useDocumentTitle } from "@/hooks/use-document-title";
 /** 개인정보처리방침 정적 콘텐츠 페이지 */
 export default function PrivacyPolicyPage() {
+  useDocumentTitle("개인정보처리방침");
   return (
     <div className="mx-auto max-w-2xl py-10">
       <h1 className="mb-8 text-2xl font-bold">개인정보처리방침</h1>

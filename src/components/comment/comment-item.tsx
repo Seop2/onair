@@ -56,7 +56,7 @@ export default function CommentItem(props: NestedComment) {
 
   return (
     <div
-      className={`flex flex-col gap-8 pb-5 ${isRootComment ? "border-b" : "ml-6"}`}
+      className={`flex flex-col gap-8 pb-5 ${isRootComment ? "border-b" : "border-l pl-4 sm:ml-6"}`}
     >
       <div className="flex items-start gap-4">
         <Link to={`/profile/${props.author_id}`}>
@@ -69,7 +69,12 @@ export default function CommentItem(props: NestedComment) {
           </div>
         </Link>
         <div className="flex w-full flex-col gap-2">
-          <div className="font-bold">{props.author.nickname}</div>
+          <Link
+            to={`/profile/${props.author_id}`}
+            className="w-fit font-bold hover:underline"
+          >
+            {props.author.nickname}
+          </Link>
           {isEditing ? (
             <CommentEditor
               type={"EDIT"}
@@ -80,7 +85,7 @@ export default function CommentItem(props: NestedComment) {
           ) : (
             <div>
               {isOverTwoLevels && (
-                <span className="font-bold text-blue-500">
+                <span className="text-mint-deep font-bold">
                   @{props.parentComment?.author.nickname}
                 </span>
               )}
@@ -90,31 +95,35 @@ export default function CommentItem(props: NestedComment) {
 
           <div className="text-muted-foreground flex justify-between text-sm">
             <div className="flex items-center gap-2">
-              <div
+              <button
+                type="button"
                 className="cursor-pointer hover:underline"
                 onClick={toggleIsReply}
+                aria-expanded={isReply}
               >
-                댓글
-              </div>
+                답글
+              </button>
               <div className="bg-border h-[13px] w-[2px]"></div>
               <div>{formatTimeAgo(props.created_at)}</div>
             </div>
             <div className="flex items-center gap-2">
               {mine && (
                 <>
-                  <div
+                  <button
+                    type="button"
                     className="cursor-pointer hover:underline"
                     onClick={toggleIsEditing}
                   >
                     수정
-                  </div>
+                  </button>
                   <div className="bg-border h-[13px] w-[2px]"></div>
-                  <div
+                  <button
+                    type="button"
                     className="cursor-pointer hover:underline"
                     onClick={handleDeleteClick}
                   >
                     삭제
-                  </div>
+                  </button>
                 </>
               )}
             </div>

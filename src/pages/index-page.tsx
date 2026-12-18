@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 import { ExternalLink, X } from "lucide-react";
 import { useSearchParams } from "react-router";
 import PostFeed from "../components/posts/post-feed";
@@ -15,9 +16,8 @@ interface SelectedChannel {
 }
 
 const TABS = [
-  { id: "all", label: "전체" },
-  { id: "popular", label: "인기" },
   { id: "latest", label: "최신" },
+  { id: "popular", label: "인기" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -104,24 +104,51 @@ function ChannelBanner({
 
 export default function IndexPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [selectedChannel, setSelectedChannel] =
-    useState<SelectedChannel | null>(null);
+  const { data: liveStreamers } = useTopLiveStreamers();
+  //채널 이미지는 URL에 넣지 않고 선택 시점에 기억해 둔다 (없으면 라이브 목록 이미지 사용)
+  const [channelImages, setChannelImages] = useState<
+    Record<string, string | null>
+  >({});
   const [filterKey, setFilterKey] = useState(0);
 
-  const sortParam = searchParams.get("sort");
   const activeTab: TabId =
-    sortParam === "like_count"
-      ? "popular"
-      : sortParam === "created_at"
-        ? "latest"
-        : "all";
+    searchParams.get("sort") === "like_count" ? "popular" : "latest";
   const sortBy: "created_at" | "like_count" =
     activeTab === "popular" ? "like_count" : "created_at";
 
+  //채널 필터는 URL(?channel=&channelName=)에 담아 공유·뒤로가기 지원
+  const channelId = searchParams.get("channel");
+  const selectedChannel: SelectedChannel | null = channelId
+    ? {
+        channelId,
+        channelName: searchParams.get("channelName") ?? "",
+        channelImageUrl:
+          channelImages[channelId] ??
+          liveStreamers?.find((s) => s.channelId === channelId)
+            ?.channelImageUrl ??
+          null,
+      }
+    : null;
+
+  useDocumentTitle(
+    selectedChannel?.channelName
+      ? `${selectedChannel.channelName} 이야기`
+      : activeTab === "popular"
+        ? "인기 게시글"
+        : undefined,
+  );
+
+  function updateParams(mutate: (params: URLSearchParams) => void) {
+    const next = new URLSearchParams(searchParams);
+    mutate(next);
+    setSearchParams(next);
+  }
+
   function handleTabChange(tab: TabId) {
-    if (tab === "popular") setSearchParams({ sort: "like_count" });
-    else if (tab === "latest") setSearchParams({ sort: "created_at" });
-    else setSearchParams({});
+    updateParams((params) => {
+      if (tab === "popular") params.set("sort", "like_count");
+      else params.delete("sort");
+    });
   }
 
   function handleSelectChannel(
@@ -129,12 +156,19 @@ export default function IndexPage() {
     channelName: string,
     channelImageUrl: string | null,
   ) {
-    setSelectedChannel({ channelId, channelName, channelImageUrl });
+    setChannelImages((prev) => ({ ...prev, [channelId]: channelImageUrl }));
+    updateParams((params) => {
+      params.set("channel", channelId);
+      params.set("channelName", channelName);
+    });
     setFilterKey((k) => k + 1);
   }
 
   function handleClearChannel() {
-    setSelectedChannel(null);
+    updateParams((params) => {
+      params.delete("channel");
+      params.delete("channelName");
+    });
     setFilterKey((k) => k + 1);
   }
 

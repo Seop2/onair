@@ -1,3 +1,4 @@
+import { useDocumentTitle } from "@/hooks/use-document-title";
 import CommentEditor from "@/components/comment/comment-edit";
 import CommentList from "@/components/comment/comment-list";
 import PostItem from "@/components/posts/post-item";
@@ -10,6 +11,7 @@ import { Link, Navigate, useParams } from "react-router";
  * @returns
  */
 export default function PostDetailPage() {
+  useDocumentTitle("게시글");
   const params = useParams();
   const postId = Number(params.postId); //url파라미터는 기본적으로 문자열로 추출됨.
   const { error } = usePostByIdData({

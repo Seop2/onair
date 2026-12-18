@@ -2,9 +2,8 @@ import Fallback from "../fallback";
 import Loader from "../loader";
 import PostItem from "./post-item";
 import { useInView } from "react-intersection-observer";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useInfinitePostData } from "@/hooks/queries/use-infinite-post";
-import { toast } from "sonner";
 import ScrollAnimation from "../scroll-animation";
 import { useNavigate } from "react-router";
 import { useOpenCreatePostModal } from "@/store/post-editor-modal";
@@ -74,20 +73,8 @@ export default function PostFeed({
     refetch,
   } = useInfinitePostData(authorId, sortBy, channelId);
   const { ref, inView } = useInView();
-  const endToastShownRef = useRef(false);
   useEffect(() => {
-    if (!inView) return;
-
-    if (hasNextPage) {
-      endToastShownRef.current = false;
-      fetchNextPage(); //다음 페이지 요청
-      return;
-    }
-    //마지막 페이지에 한번만 toast띠움
-    if (!endToastShownRef.current) {
-      toast("마지막 게시글 입니다!");
-      endToastShownRef.current = true;
-    }
+    if (inView && hasNextPage) fetchNextPage(); //다음 페이지 요청
   }, [inView, hasNextPage, fetchNextPage]);
 
   if (error) return <Fallback onRetry={() => refetch()} />;
@@ -115,6 +102,11 @@ export default function PostFeed({
       {isFetchingNextPage && <Loader />}
       {/*무한스크롤 감지하는 ref (intersection observer)*/}
       <div ref={ref}></div>
+      {!hasNextPage && (
+        <p className="text-muted-foreground py-5 text-center text-xs">
+          모든 게시글을 다 봤어요.
+        </p>
+      )}
     </div>
   );
 }

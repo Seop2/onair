@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import { Analytics } from "@vercel/analytics/react";
-import { Home, Flame, Clock, Megaphone, PenLine, ChevronRight } from "lucide-react";
+import { Home, Flame, Megaphone, PenLine, ChevronRight } from "lucide-react";
 import ProfileButton from "./header/profile-button";
 import ThemeButton from "./header/theme-button";
 import { useOpenCreatePostModal } from "@/store/post-editor-modal";
@@ -10,7 +10,6 @@ import { useLatestNotice } from "@/hooks/queries/use-notice-data";
 const NAV_ITEMS = [
   { to: "/", icon: Home, label: "홈" },
   { to: "/?sort=like_count", icon: Flame, label: "인기 게시글" },
-  { to: "/?sort=created_at", icon: Clock, label: "최신 게시글" },
   { to: "/notice", icon: Megaphone, label: "공지사항" },
 ];
 
@@ -40,7 +39,7 @@ function MobileBottomNav({ isNavActive }: { isNavActive: (to: string) => boolean
   const openCreatePostModal = useOpenCreatePostModal();
   const session = useSession();
   const navigate = useNavigate();
-  const [home, popular, latest, notice] = NAV_ITEMS;
+  const [home, popular, notice] = NAV_ITEMS;
 
   const handleWrite = () => {
     if (!session) {
@@ -78,7 +77,6 @@ function MobileBottomNav({ isNavActive }: { isNavActive: (to: string) => boolean
           <PenLine className="h-5 w-5" />
         </button>
       </div>
-      {renderLink(latest)}
       {renderLink(notice)}
     </nav>
   );
@@ -109,7 +107,11 @@ export default function GlobalLayout() {
 
   const isNavActive = (to: string) => {
     if (to === "/notice") return location.pathname === "/notice";
-    if (to === "/") return location.pathname === "/" && !location.search;
+    if (to === "/")
+      return (
+        location.pathname === "/" &&
+        new URLSearchParams(location.search).get("sort") !== "like_count"
+      );
     return location.pathname + location.search === to;
   };
 

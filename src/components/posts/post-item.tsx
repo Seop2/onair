@@ -57,7 +57,12 @@ export default function PostItem({ postId, type }: PostItemProps) {
               />
             </Link>
             <div>
-              <div className="font-bold">{post.author.nickname}</div>
+              <Link
+                to={`/profile/${post.author_id}`}
+                className="font-bold hover:underline"
+              >
+                {post.author.nickname}
+              </Link>
               <div className="text-muted-foreground text-sm">
                 {formatTimeAgo(post.created_at)}
               </div>
@@ -110,7 +115,12 @@ export default function PostItem({ postId, type }: PostItemProps) {
               className="h-8 w-8 rounded-full object-cover"
             />
           </Link>
-          <span className="text-sm font-semibold">{post.author.nickname}</span>
+          <Link
+            to={`/profile/${post.author_id}`}
+            className="text-sm font-semibold hover:underline"
+          >
+            {post.author.nickname}
+          </Link>
           <span className="text-muted-foreground text-xs">
             {formatTimeAgo(post.created_at)}
           </span>
@@ -158,7 +168,7 @@ export default function PostItem({ postId, type }: PostItemProps) {
               ) : (
                 <img
                   src={firstMedia}
-                  alt=""
+                  alt={`${post.author.nickname}님의 게시글 첨부 이미지`}
                   className="h-full w-full object-cover"
                 />
               )}

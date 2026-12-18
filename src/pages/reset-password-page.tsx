@@ -1,3 +1,4 @@
+import { useDocumentTitle } from "@/hooks/use-document-title";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import useUpdatePassword from "@/hooks/mutations/auth/use-update-password";
@@ -11,6 +12,7 @@ import { toast } from "sonner";
  * @returns
  */
 export default function ResetPasswordPage() {
+  useDocumentTitle("비밀번호 재설정");
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const { mutate: updatePassword, isPending: isUpdatePasswordPending } =

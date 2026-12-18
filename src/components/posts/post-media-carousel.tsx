@@ -22,7 +22,7 @@ export default function PostMediaCarousel({
     <Carousel>
       <CarouselContent>
         {mediaUrls.map((url, index) => (
-          <CarouselItem key={`${url}-${index}`} className="basis-3/5">
+          <CarouselItem key={`${url}-${index}`} className={mediaUrls.length === 1 ? "basis-full" : "basis-4/5 sm:basis-3/5"}>
             <div className="bg-muted flex aspect-video items-center justify-center overflow-hidden rounded-lg">
               {isVideoFile(url) ? (
                 <video
@@ -36,7 +36,7 @@ export default function PostMediaCarousel({
               ) : (
                 <img
                   src={url}
-                  alt="게시글 미디어"
+                  alt={`게시글 첨부 이미지 ${index + 1}`}
                   className="h-full max-h-[350px] w-full object-cover"
                 />
               )}

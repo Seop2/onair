@@ -1,3 +1,4 @@
+import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -7,6 +8,7 @@ import { generateErrorMessage } from "@/lib/error";
 
 /** 이메일 입력 후 비밀번호 재설정 링크를 전송하는 페이지 */
 export default function ForgetPasswordPage() {
+  useDocumentTitle("비밀번호 찾기");
   const [email, setEmail] = useState("");
 
   const { mutate: requestPasswordResetEmail, isPending } =

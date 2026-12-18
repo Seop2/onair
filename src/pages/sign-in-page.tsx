@@ -1,3 +1,4 @@
+import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -9,6 +10,7 @@ import { generateErrorMessage } from "@/lib/error";
 
 /** 이메일/비밀번호 및 소셜(GitHub·Google) 로그인을 지원하는 로그인 페이지 */
 export default function SignInPage() {
+  useDocumentTitle("로그인");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 

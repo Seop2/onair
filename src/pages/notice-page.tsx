@@ -1,3 +1,4 @@
+import { useDocumentTitle } from "@/hooks/use-document-title";
 import { Link } from "react-router";
 import { Megaphone, ChevronLeft } from "lucide-react";
 import { useNoticeListData } from "@/hooks/queries/use-notice-data";
@@ -5,6 +6,7 @@ import { formatTimeAgo } from "@/lib/time";
 
 /** 공지사항 목록 페이지 */
 export default function NoticePage() {
+  useDocumentTitle("공지사항");
   const { data: notices, isPending, isError } = useNoticeListData();
 
   return (

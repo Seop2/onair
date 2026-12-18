@@ -1,6 +1,8 @@
+import { useDocumentTitle } from "@/hooks/use-document-title";
 import PostFeed from "@/components/posts/post-feed";
 import ProfileInfo from "@/components/profile/profile-info";
 import { useEffect } from "react";
+import { useProfileData } from "@/hooks/queries/use-profile-data";
 import { Navigate, useParams } from "react-router";
 
 /**
@@ -11,6 +13,8 @@ export default function ProfileDetailPage() {
   //페이지 url 파라미터 값 사용시 useParams
   const params = useParams();
   const userId = params.userId;
+  const { data: profile } = useProfileData(userId);
+  useDocumentTitle(profile ? `${profile.nickname}님의 프로필` : "프로필");
 
   //마운트시 스크롤 최상단
   useEffect(() => {

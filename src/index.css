@@ -147,3 +147,22 @@
     font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   }
 }
+
+/* 라이트 모드: 흰 배경 위 민트 텍스트 대비 확보 (DESIGN.md 민트 ramp의 다크 포레스트 사용) */
+html:not(.dark) .text-mint,
+html:not(.dark) .text-mint-deep {
+  color: var(--color-mint-dark-forest);
+}
+html:not(.dark) .hover\:text-mint:hover,
+html:not(.dark) .hover\:text-mint-forest:hover {
+  color: var(--color-mint-forest);
+}
+
+/* 키보드 포커스 표시 강화 (마우스 클릭에는 표시되지 않음) */
+:where(a, button, [role="button"], input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--color-mint-deep);
+  outline-offset: 2px;
+}
+html:not(.dark) :where(a, button, [role="button"], input, textarea, select, summary):focus-visible {
+  outline-color: var(--color-mint-dark-forest);
+}

@@ -259,14 +259,16 @@ export default function PostEditorModal() {
                         className="h-full w-full object-cover"
                       />
                     )}
-                    <button
-                      type="button"
-                      className="absolute top-1 right-1 rounded-full bg-black/50 p-1 transition hover:bg-black/70"
-                      onClick={() => handleDeleteMedia(media)}
-                      aria-label="미디어 삭제"
-                    >
-                      <XIcon className="h-4 w-4 text-white" />
-                    </button>
+                    {isCreateMode && (
+                      <button
+                        type="button"
+                        className="absolute top-1 right-1 rounded-full bg-black/50 p-1 transition hover:bg-black/70"
+                        onClick={() => handleDeleteMedia(media)}
+                        aria-label="미디어 삭제"
+                      >
+                        <XIcon className="h-4 w-4 text-white" />
+                      </button>
+                    )}
                   </div>
                 </CarouselItem>
               ))}

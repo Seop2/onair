@@ -1,3 +1,4 @@
+import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -6,6 +7,7 @@ import { generateErrorMessage } from "@/lib/error";
 
 /** 이메일/비밀번호로 신규 계정을 생성하는 회원가입 페이지 */
 export default function SignupPage() {
+  useDocumentTitle("회원가입");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
