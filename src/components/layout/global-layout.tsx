@@ -1,5 +1,4 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
-import { Analytics } from "@vercel/analytics/react";
 import { Home, Flame, Megaphone, PenLine, ChevronRight } from "lucide-react";
 import ProfileButton from "./header/profile-button";
 import ThemeButton from "./header/theme-button";
@@ -211,7 +210,6 @@ export default function GlobalLayout() {
         </main>
 
         <footer className="border-t py-5 pb-24 text-center text-xs text-muted-foreground lg:pb-5">
-          <Analytics />
           <p>
             OnAir는 NAVER 치지직(CHZZK)과 공식 제휴 관계가 없는 팬 커뮤니티입니다.
           </p>
